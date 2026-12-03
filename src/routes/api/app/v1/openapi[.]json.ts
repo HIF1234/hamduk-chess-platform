@@ -170,6 +170,19 @@ const SPEC = {
         parameters: [{ name: "username", in: "path", required: true, schema: { type: "string" } }],
       }),
     },
+    "/wrap/{username}": {
+      get: op("A player's finished public games for one year (Hamduk Chess Wrap)", {
+        parameters: [
+          { name: "username", in: "path", required: true, schema: { type: "string" } },
+          { name: "year", in: "query", required: false, schema: { type: "integer", example: 2026 } },
+          { name: "cursor", in: "query", required: false, schema: { type: "string" } },
+        ],
+        description:
+          "Public, human games only (no bot games), oldest first, 500 per page with PGN and rating before/delta. " +
+          "Pass `nextCursor` back as `cursor` until it is null. The first page also carries `rank` and per-time-control " +
+          "`ratings`. An unknown username returns 200 with `profile: null`.",
+      }),
+    },
     "/games/{id}/move": {
       post: op("Play a move", {
         parameters: [idParam],

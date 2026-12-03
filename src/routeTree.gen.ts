@@ -171,6 +171,7 @@ import { Route as ApiAppV1TutorialsProgressRouteImport } from './routes/api/app/
 import { Route as ApiAppV1VideosIndexRouteImport } from './routes/api/app/v1/videos.index'
 import { Route as ApiAppV1VideosProgressRouteImport } from './routes/api/app/v1/videos.progress'
 import { Route as ApiAppV1VoiceTranscribeRouteImport } from './routes/api/app/v1/voice.transcribe'
+import { Route as ApiAppV1WrapUsernameRouteImport } from './routes/api/app/v1/wrap.$username'
 import { Route as ApiPublicV1ClassesSessionRouteImport } from './routes/api/public/v1/classes.session'
 import { Route as ApiPublicV1CorrespondenceSweepRouteImport } from './routes/api/public/v1/correspondence.sweep'
 import { Route as ApiPublicV1EmbedTokenRouteImport } from './routes/api/public/v1/embed.token'
@@ -1052,6 +1053,11 @@ const ApiAppV1VoiceTranscribeRoute = ApiAppV1VoiceTranscribeRouteImport.update({
   path: '/api/app/v1/voice/transcribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAppV1WrapUsernameRoute = ApiAppV1WrapUsernameRouteImport.update({
+  id: '/api/app/v1/wrap/$username',
+  path: '/api/app/v1/wrap/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicV1ClassesSessionRoute =
   ApiPublicV1ClassesSessionRouteImport.update({
     id: '/api/public/v1/classes/session',
@@ -1516,6 +1522,7 @@ export interface FileRoutesByFullPath {
   '/api/app/v1/tutorials/progress': typeof ApiAppV1TutorialsProgressRoute
   '/api/app/v1/videos/progress': typeof ApiAppV1VideosProgressRoute
   '/api/app/v1/voice/transcribe': typeof ApiAppV1VoiceTranscribeRoute
+  '/api/app/v1/wrap/$username': typeof ApiAppV1WrapUsernameRoute
   '/api/public/v1/classes/session': typeof ApiPublicV1ClassesSessionRouteWithChildren
   '/api/public/v1/correspondence/sweep': typeof ApiPublicV1CorrespondenceSweepRoute
   '/api/public/v1/embed/token': typeof ApiPublicV1EmbedTokenRouteWithChildren
@@ -1733,6 +1740,7 @@ export interface FileRoutesByTo {
   '/api/app/v1/tutorials/progress': typeof ApiAppV1TutorialsProgressRoute
   '/api/app/v1/videos/progress': typeof ApiAppV1VideosProgressRoute
   '/api/app/v1/voice/transcribe': typeof ApiAppV1VoiceTranscribeRoute
+  '/api/app/v1/wrap/$username': typeof ApiAppV1WrapUsernameRoute
   '/api/public/v1/classes/session': typeof ApiPublicV1ClassesSessionRouteWithChildren
   '/api/public/v1/correspondence/sweep': typeof ApiPublicV1CorrespondenceSweepRoute
   '/api/public/v1/embed/token': typeof ApiPublicV1EmbedTokenRouteWithChildren
@@ -1952,6 +1960,7 @@ export interface FileRoutesById {
   '/api/app/v1/tutorials/progress': typeof ApiAppV1TutorialsProgressRoute
   '/api/app/v1/videos/progress': typeof ApiAppV1VideosProgressRoute
   '/api/app/v1/voice/transcribe': typeof ApiAppV1VoiceTranscribeRoute
+  '/api/app/v1/wrap/$username': typeof ApiAppV1WrapUsernameRoute
   '/api/public/v1/classes/session': typeof ApiPublicV1ClassesSessionRouteWithChildren
   '/api/public/v1/correspondence/sweep': typeof ApiPublicV1CorrespondenceSweepRoute
   '/api/public/v1/embed/token': typeof ApiPublicV1EmbedTokenRouteWithChildren
@@ -2172,6 +2181,7 @@ export interface FileRouteTypes {
     | '/api/app/v1/tutorials/progress'
     | '/api/app/v1/videos/progress'
     | '/api/app/v1/voice/transcribe'
+    | '/api/app/v1/wrap/$username'
     | '/api/public/v1/classes/session'
     | '/api/public/v1/correspondence/sweep'
     | '/api/public/v1/embed/token'
@@ -2389,6 +2399,7 @@ export interface FileRouteTypes {
     | '/api/app/v1/tutorials/progress'
     | '/api/app/v1/videos/progress'
     | '/api/app/v1/voice/transcribe'
+    | '/api/app/v1/wrap/$username'
     | '/api/public/v1/classes/session'
     | '/api/public/v1/correspondence/sweep'
     | '/api/public/v1/embed/token'
@@ -2607,6 +2618,7 @@ export interface FileRouteTypes {
     | '/api/app/v1/tutorials/progress'
     | '/api/app/v1/videos/progress'
     | '/api/app/v1/voice/transcribe'
+    | '/api/app/v1/wrap/$username'
     | '/api/public/v1/classes/session'
     | '/api/public/v1/correspondence/sweep'
     | '/api/public/v1/embed/token'
@@ -2804,6 +2816,7 @@ export interface RootRouteChildren {
   ApiAppV1TutorialsProgressRoute: typeof ApiAppV1TutorialsProgressRoute
   ApiAppV1VideosProgressRoute: typeof ApiAppV1VideosProgressRoute
   ApiAppV1VoiceTranscribeRoute: typeof ApiAppV1VoiceTranscribeRoute
+  ApiAppV1WrapUsernameRoute: typeof ApiAppV1WrapUsernameRoute
   ApiPublicV1ClassesSessionRoute: typeof ApiPublicV1ClassesSessionRouteWithChildren
   ApiPublicV1CorrespondenceSweepRoute: typeof ApiPublicV1CorrespondenceSweepRoute
   ApiPublicV1EmbedTokenRoute: typeof ApiPublicV1EmbedTokenRouteWithChildren
@@ -3969,6 +3982,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppV1VoiceTranscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/app/v1/wrap/$username': {
+      id: '/api/app/v1/wrap/$username'
+      path: '/api/app/v1/wrap/$username'
+      fullPath: '/api/app/v1/wrap/$username'
+      preLoaderRoute: typeof ApiAppV1WrapUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/classes/session': {
       id: '/api/public/v1/classes/session'
       path: '/api/public/v1/classes/session'
@@ -4820,6 +4840,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAppV1TutorialsProgressRoute: ApiAppV1TutorialsProgressRoute,
   ApiAppV1VideosProgressRoute: ApiAppV1VideosProgressRoute,
   ApiAppV1VoiceTranscribeRoute: ApiAppV1VoiceTranscribeRoute,
+  ApiAppV1WrapUsernameRoute: ApiAppV1WrapUsernameRoute,
   ApiPublicV1ClassesSessionRoute: ApiPublicV1ClassesSessionRouteWithChildren,
   ApiPublicV1CorrespondenceSweepRoute: ApiPublicV1CorrespondenceSweepRoute,
   ApiPublicV1EmbedTokenRoute: ApiPublicV1EmbedTokenRouteWithChildren,
