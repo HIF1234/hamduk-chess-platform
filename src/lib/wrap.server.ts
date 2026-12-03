@@ -5,6 +5,7 @@
 // human (non-bot) games are served; aborted games are left out. Pages of 500 games,
 // oldest first; pass `nextCursor` back as `cursor` until it's null.
 import { z } from "zod";
+import { Chess } from "chess.js";
 
 export const WRAP_PAGE_SIZE = 500;
 const FIRST_YEAR = 2026; // the platform's first migration is dated May 2026
@@ -63,6 +64,9 @@ export type WrapGame = {
   endReason: string | null;
   ply: number;
   pgn: string;
+  /** Deepest named position in the game (lichess-org/chess-openings), or null */
+  eco: string | null;
+  opening: string | null;
   white: { username: string; ratingBefore: number | null; ratingDelta: number | null };
   black: { username: string; ratingBefore: number | null; ratingDelta: number | null };
 };
@@ -79,7 +83,56 @@ export function decodeCursor(cursor: string | undefined): string | null {
   return s;
 }
 
-export function toWrapGame(g: GameRow, names: Record<string, string>): WrapGame {
+type OpeningNames = Record<string, [eco: string, name: string]>;
+const positionKey = (fen: string) => fen.split(" ").slice(0, 4).join(" ");
+const OPENING_PLIES = 30;
+
+/** First `n` SAN moves of a PGN, without parsing the whole game. */
+export function leadingSans(pgn: string, n: number): string[] {
+  const text = pgn
+    .replace(/^\s*\[[^\]]*\]\s*$/gm, " ") // headers
+    .replace(/\{[^}]*\}/g, " ") // comments
+    .replace(/;[^\n]*/g, " ");
+  // Drop variations (nested parentheses)
+  let movetext = "";
+  let depth = 0;
+  for (const ch of text) {
+    if (ch === "(") depth++;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    else if (depth === 0) movetext += ch;
+  }
+  const out: string[] = [];
+  for (const tok of movetext.split(/\s+/)) {
+    if (!tok || /^\d+\.+$/.test(tok) || /^\$\d+$/.test(tok) || /^(1-0|0-1|1\/2-1\/2|\*)$/.test(tok))
+      continue;
+    out.push(tok.replace(/^\d+\.+/, "").replace(/[!?]+$/, ""));
+    if (out.length >= n) break;
+  }
+  return out.filter(Boolean);
+}
+
+/** Same lookup as opening prep (prep.functions.ts), but keeps the full name and only plays the opening. */
+export function classifyOpening(pgn: string, variant: string, names: OpeningNames) {
+  if (!pgn || variant !== "standard" || /\[FEN /.test(pgn)) return null;
+  const board = new Chess();
+  let hit: [string, string] | null = null;
+  for (const san of leadingSans(pgn, OPENING_PLIES)) {
+    try {
+      board.move(san);
+    } catch {
+      break;
+    }
+    hit = names[positionKey(board.fen())] ?? hit;
+  }
+  return hit ? { eco: hit[0], name: hit[1] } : null;
+}
+
+export function toWrapGame(
+  g: GameRow,
+  names: Record<string, string>,
+  openings?: OpeningNames,
+): WrapGame {
+  const opening = openings ? classifyOpening(g.pgn, g.variant, openings) : null;
   return {
     id: g.id,
     createdAt: g.created_at,
@@ -94,6 +147,8 @@ export function toWrapGame(g: GameRow, names: Record<string, string>): WrapGame 
     endReason: g.end_reason,
     ply: g.ply,
     pgn: g.pgn,
+    eco: opening?.eco ?? null,
+    opening: opening?.name ?? null,
     white: {
       username: names[g.white_id] ?? "—",
       ratingBefore: g.white_rating_before,
@@ -111,6 +166,7 @@ export async function getWrapGames(input: unknown) {
   const data = WrapInput.parse(input);
   const after = decodeCursor(data.cursor);
   const { supabaseAdmin: s } = await import("@/integrations/supabase/client.server");
+  const { OPENING_NAMES } = await import("@/lib/opening-names.data");
 
   const { data: profile, error } = await s
     .from("profiles")
@@ -185,7 +241,7 @@ export async function getWrapGames(input: unknown) {
     profile: publicProfile,
     year: data.year,
     ...header,
-    games: games.map((g) => toWrapGame(g, names)),
+    games: games.map((g) => toWrapGame(g, names, OPENING_NAMES)),
     nextCursor,
   };
 }

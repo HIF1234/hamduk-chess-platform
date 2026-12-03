@@ -63,7 +63,11 @@ const SPEC = {
     "/leaderboard": {
       get: op("Top players by rating", {
         parameters: [
-          { name: "category", in: "query", schema: { enum: ["bullet", "blitz", "rapid", "classical"] } },
+          {
+            name: "category",
+            in: "query",
+            schema: { enum: ["bullet", "blitz", "rapid", "classical"] },
+          },
           { name: "variant", in: "query", schema: { enum: ["standard", "chess960"] } },
           { name: "country", in: "query", schema: { type: "string" } },
           { name: "month", in: "query", schema: { type: "boolean" } },
@@ -101,10 +105,16 @@ const SPEC = {
       post: op("Withdraw from a tournament", { parameters: [idParam] }),
     },
     "/coaches": {
-      get: { summary: "Browse active human coaches (FIDE title, rate, specialties, rating)", responses: ok },
+      get: {
+        summary: "Browse active human coaches (FIDE title, rate, specialties, rating)",
+        responses: ok,
+      },
     },
     "/coaches/{id}": {
-      get: op("Coach detail: profile, weekly availability, reviews", { security: [], parameters: [idParam] }),
+      get: op("Coach detail: profile, weekly availability, reviews", {
+        security: [],
+        parameters: [idParam],
+      }),
     },
     "/coaches/{id}/book": {
       post: op("Book a coaching session (Gold only) -- returns a Paystack authorization_url", {
@@ -114,7 +124,10 @@ const SPEC = {
           "website page, which verifies the transaction on return -- the app's next GET /coaching/sessions " +
           "reflects the confirmed status. No in-app payment SDK.",
         requestBody: json(
-          { scheduled_at: { type: "string", format: "date-time" }, duration_min: { type: "integer", minimum: 15, maximum: 240 } },
+          {
+            scheduled_at: { type: "string", format: "date-time" },
+            duration_min: { type: "integer", minimum: 15, maximum: 240 },
+          },
           ["scheduled_at", "duration_min"],
         ),
       }),
@@ -126,7 +139,10 @@ const SPEC = {
       post: op("Leave a 1-5 star review on a completed session", {
         parameters: [idParam],
         requestBody: json(
-          { rating: { type: "integer", minimum: 1, maximum: 5 }, comment: { type: "string", maxLength: 1000 } },
+          {
+            rating: { type: "integer", minimum: 1, maximum: 5 },
+            comment: { type: "string", maxLength: 1000 },
+          },
           ["rating"],
         ),
       }),
@@ -135,7 +151,9 @@ const SPEC = {
       get: op("Interactive board tutorials (no video) -- basics and middlegame, static content"),
     },
     "/tutorials/{id}": {
-      get: op("One tutorial's steps (observe/move positions to play through)", { parameters: [idParam] }),
+      get: op("One tutorial's steps (observe/move positions to play through)", {
+        parameters: [idParam],
+      }),
     },
     "/videos": {
       get: op("Published video lessons (YouTube/Vimeo/cloud)", {
@@ -148,7 +166,11 @@ const SPEC = {
       get: op("My watch progress for every video lesson"),
       post: op("Record watch progress (position, completed)", {
         requestBody: json(
-          { videoId: { type: "string", format: "uuid" }, positionSec: { type: "integer" }, completed: { type: "boolean" } },
+          {
+            videoId: { type: "string", format: "uuid" },
+            positionSec: { type: "integer" },
+            completed: { type: "boolean" },
+          },
           ["videoId", "positionSec", "completed"],
         ),
       }),
@@ -157,7 +179,7 @@ const SPEC = {
       post: op("Signed playback URL for a cloud-hosted lesson", {
         parameters: [idParam],
         description:
-          "Only for `source: \"cloud\"` lessons. YouTube/Vimeo lessons embed directly with their " +
+          'Only for `source: "cloud"` lessons. YouTube/Vimeo lessons embed directly with their ' +
           "external_id and never call this. Rejects with upgrade_required if the lesson is Gold-only " +
           "and the caller isn't Gold.",
       }),
@@ -174,11 +196,16 @@ const SPEC = {
       get: op("A player's finished public games for one year (Hamduk Chess Wrap)", {
         parameters: [
           { name: "username", in: "path", required: true, schema: { type: "string" } },
-          { name: "year", in: "query", required: false, schema: { type: "integer", example: 2026 } },
+          {
+            name: "year",
+            in: "query",
+            required: false,
+            schema: { type: "integer", example: 2026 },
+          },
           { name: "cursor", in: "query", required: false, schema: { type: "string" } },
         ],
         description:
-          "Public, human games only (no bot games), oldest first, 500 per page with PGN and rating before/delta. " +
+          "Public, human games only (no bot games), oldest first, 500 per page with PGN, opening (eco + name) and rating before/delta. " +
           "Pass `nextCursor` back as `cursor` until it is null. The first page also carries `rank` and per-time-control " +
           "`ratings`. An unknown username returns 200 with `profile: null`.",
       }),
@@ -350,7 +377,14 @@ const SPEC = {
     },
     "/social/relation/{userId}": {
       get: op("My follow/friend state with another player", {
-        parameters: [{ name: "userId", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        parameters: [
+          {
+            name: "userId",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          },
+        ],
       }),
     },
     "/social/feed": { get: op("Recent activity from players I follow") },
@@ -363,7 +397,10 @@ const SPEC = {
     "/social/messages/send": {
       post: op("Send a direct message", {
         requestBody: json(
-          { recipientId: { type: "string", format: "uuid" }, content: { type: "string", maxLength: 2000 } },
+          {
+            recipientId: { type: "string", format: "uuid" },
+            content: { type: "string", maxLength: 2000 },
+          },
           ["recipientId", "content"],
         ),
       }),
@@ -382,7 +419,9 @@ const SPEC = {
       post: op("File a report into the moderation queue (max 5/day)", {
         requestBody: json(
           {
-            targetType: { enum: ["user", "game", "club_post", "message", "forum_post", "game_comment"] },
+            targetType: {
+              enum: ["user", "game", "club_post", "message", "forum_post", "game_comment"],
+            },
             targetId: { type: "string", format: "uuid" },
             reason: { enum: ["cheating", "abuse", "username", "sandbagging", "spam", "other"] },
             details: { type: "string", maxLength: 1000 },
