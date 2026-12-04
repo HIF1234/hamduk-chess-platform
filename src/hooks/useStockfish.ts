@@ -79,7 +79,8 @@ export function useStockfish() {
 
     // Tiny opening book — first move of the side only
     if (opts.openingRepertoire && (opts.ply ?? 0) === 0 && fen.split(" ")[1] === "w") {
-      const head = opts.openingRepertoire[Math.floor(Math.random() * opts.openingRepertoire.length)];
+      const head =
+        opts.openingRepertoire[Math.floor(Math.random() * opts.openingRepertoire.length)];
       setTimeout(() => cb(head), 50);
       return;
     }
@@ -90,9 +91,13 @@ export function useStockfish() {
     optsRef.current = opts;
 
     const depth = pickDepth(opts);
-    w.postMessage("setoption name MultiPV value 3");
+    w.postMessage(`setoption name MultiPV value ${opts.pool ?? 3}`);
     w.postMessage(`position fen ${fen}`);
-    w.postMessage(`go depth ${depth} movetime ${opts.movetimeMs}`);
+    w.postMessage(
+      opts.nodes
+        ? `go nodes ${opts.nodes} movetime ${opts.movetimeMs}`
+        : `go depth ${depth} movetime ${opts.movetimeMs}`,
+    );
   };
 
   return { requestMove, requestBotMove };

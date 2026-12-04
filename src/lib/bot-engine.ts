@@ -15,6 +15,16 @@ export type BotMoveOpts = {
   openingRepertoire?: string[];
   /** Current ply (used to gate opening book) */
   ply?: number;
+  /**
+   * Calibrated mode (when temperature is set): look at the top `pool` moves and pick one
+   * at random, weighted by exp((score - best) / temperature). Lower = stronger. Measured
+   * against Stockfish's UCI_Elo so each bot plays at its shown rating.
+   */
+  pool?: number;
+  /** Centipawns */
+  temperature?: number;
+  /** Search budget instead of depth: same strength on every device. */
+  nodes?: number;
 };
 
 function gaussian(): number {
@@ -29,9 +39,25 @@ export function pickDepth(opts: Pick<BotMoveOpts, "depthMin" | "depthMax">): num
 }
 
 /** Given Stockfish MultiPV results, pick a move with noise and blunder injection. */
-export function pickFromPvs(pvs: Pv[], opts: Pick<BotMoveOpts, "blunderRate" | "randomness">): string | undefined {
+export function pickFromPvs(
+  pvs: Pv[],
+  opts: Pick<BotMoveOpts, "blunderRate" | "randomness" | "temperature">,
+  random: () => number = Math.random,
+): string | undefined {
   const filtered = pvs.filter(Boolean);
   if (filtered.length === 0) return undefined;
+
+  if (opts.temperature && opts.temperature > 0) {
+    const t = opts.temperature;
+    const best = Math.max(...filtered.map((p) => p.score));
+    const weights = filtered.map((p) => Math.exp(Math.max(-50, (p.score - best) / t)));
+    let r = random() * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < filtered.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return filtered[i].move;
+    }
+    return filtered[0].move;
+  }
 
   const noised = filtered.map((p) => ({
     move: p.move,

@@ -118,6 +118,9 @@ export function ChessApp({
           movetimeMs: persona.movetimeMs,
           openingRepertoire: persona.openingRepertoire,
           ply: game.history.length,
+          pool: persona.pool,
+          temperature: persona.temperature,
+          nodes: persona.nodes,
         },
         (uci) => {
           engineThinking.current = false;
